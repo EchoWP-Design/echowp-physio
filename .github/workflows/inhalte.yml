@@ -1,0 +1,40 @@
+name: Inhalte prüfen
+
+# Prüft geänderte Inhalte (inhalte/) in jedem Pull Request und auf jedem Branch außer main
+# und stellt eine Browser-Vorschau der App als Download bereit. Der Bau der Apps läuft erst auf main.
+on:
+  pull_request:
+  push:
+    branches-ignore: [main]
+    paths: ['inhalte/**', 'tool/inhalte.js', 'web/index.html']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pruefen:
+    name: Inhalte prüfen und Vorschau bauen
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Inhalte prüfen
+        run: |
+          set -o pipefail
+          if node tool/inhalte.js 2> fehler.txt | tee uebersicht.txt; then
+            { echo "### ✓ Inhalte in Ordnung"; echo '```'; cat uebersicht.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            cat fehler.txt
+          else
+            cat fehler.txt
+            { echo "### ✗ Fehler in den Inhalten"; echo '```'; cat fehler.txt; echo '```'; echo "Anleitung: inhalte/README.md"; } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+      - name: Alle Prüfungen
+        run: bash tool/check.sh
+      - name: Vorschau bauen
+        run: python3 tool/build_web.py
+      # Herunterladen, entpacken, index.html im Browser öffnen
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: echophysio-vorschau
+          path: dist/web

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Helles Design: die Seite folgt über prefers-color-scheme dem App-Thema -->
+    <style name="EchoTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/echo_hell</item>
+        <item name="android:statusBarColor">@color/echo_schwarz</item>
+        <item name="android:navigationBarColor">@color/echo_schwarz</item>
+    </style>
+</resources>

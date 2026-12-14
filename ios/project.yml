@@ -1,0 +1,29 @@
+# Xcode-Projekt wird in der CI mit XcodeGen erzeugt (kein .xcodeproj im Repo).
+name: EchoPhysio
+options:
+  bundleIdPrefix: de.echowp
+  deploymentTarget:
+    iOS: "15.0"
+targets:
+  EchoPhysio:
+    type: application
+    platform: iOS
+    sources:
+      - path: EchoPhysio
+      # Die Web-App (aus tool/build_web.py) als Ordner „web“ im App-Paket
+      - path: ../dist/web
+        type: folder
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: de.echowp.echophysio
+        PRODUCT_NAME: EchoPhysio
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_VERSION: "5.0"
+        INFOPLIST_FILE: EchoPhysio/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_BITCODE: NO
+        DEAD_CODE_STRIPPING: YES
