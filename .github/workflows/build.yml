@@ -1,0 +1,106 @@
+name: Build EchoPhysio
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['README.md', 'HANDOFF.md', 'CLAUDE.md', 'LIZENZEN.md', 'branding/**', 'store/**', 'docs/**']
+  workflow_dispatch:
+
+# Minimalrechte: Bauen nur lesend, nur Release- und iOS-Job dürfen schreiben
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Prüfen + Android (APK)
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.ver.outputs.v }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Version lesen
+        id: ver
+        run: echo "v=$(sed -nE 's/^const APP_VERSION = "([0-9.]+)";/\1/p' web/index.html)" >> "$GITHUB_OUTPUT"
+      - name: Prüfen (JavaScript, Version, offline)
+        run: bash tool/check.sh
+      - name: Web-App bauen
+        run: python3 tool/build_web.py
+      - name: bundletool laden (für das App-Bundle)
+        env:
+          BT_VER: '1.18.3'
+          BT_SHA256: 'a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29'
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/bundletool.jar" "https://github.com/google/bundletool/releases/download/$BT_VER/bundletool-all-$BT_VER.jar"
+          SUM=$(sha256sum "$RUNNER_TEMP/bundletool.jar" | cut -d' ' -f1)
+          echo "bundletool $BT_VER sha256 $SUM"
+          [ "$SUM" = "$BT_SHA256" ] || { echo "bundletool-Prüfsumme falsch (bei neuer Version BT_SHA256 anpassen)"; exit 1; }
+      - name: APK und App-Bundle bauen
+        env:
+          KS_B64: ${{ secrets.ECHOPHYSIO_KEYSTORE_B64 }}
+          ECHOPHYSIO_KEYSTORE_PASSWORD: ${{ secrets.ECHOPHYSIO_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KS_B64" ]; then echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/echophysio.jks"; export ECHOPHYSIO_KEYSTORE="$RUNNER_TEMP/echophysio.jks"; fi
+          export BUNDLETOOL_JAR="$RUNNER_TEMP/bundletool.jar"
+          mkdir -p out play
+          bash android/build.sh "${{ steps.ver.outputs.v }}" "${{ github.run_number }}" "$PWD/out/EchoPhysio.apk" "$PWD/play/EchoPhysio-${{ steps.ver.outputs.v }}-${{ github.run_number }}.aab"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: echophysio-android
+          path: out/*
+      # App-Bundle nur als Build-Artefakt (zum Hochladen in der Play Console), nicht im öffentlichen Release
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: echophysio-play-aab
+          path: play/*.aab
+
+  release:
+    name: Download-Seite (Release)
+    needs: [android]
+    # Releases nur von main; manuelle Läufe auf anderen Branches bauen nur
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: echophysio-android
+          path: out
+      - name: Prüfsummen
+        run: cd out && sha256sum -- * > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
+        with:
+          tag_name: v${{ needs.android.outputs.version }}-build-${{ github.run_number }}
+          name: EchoPhysio v${{ needs.android.outputs.version }} (Build ${{ github.run_number }})
+          make_latest: true
+          body: |
+            **Android:** `EchoPhysio.apk` auf dem Handy oder Tablet öffnen und installieren (Play Protect: „Trotzdem installieren“).
+            **iPhone/iPad:** `EchoPhysio-iOS.ipa` ist unsigniert. Installation mit Sideloadly und eigener Apple-ID (siehe README). Die IPA erscheint hier etwa 10 Minuten nach der APK.
+            Lernspiel für die Ausbildung in Physiotherapie und Osteopathie, kein Medizinprodukt.
+          files: out/*
+
+  ios:
+    name: iOS-App (unsigniert)
+    # läuft nach dem Release und hängt die IPA an, damit Wartezeiten der Mac-Runner die APK nicht aufhalten
+    needs: [android, release]
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-15-intel
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Bauen
+        run: |
+          mkdir -p out
+          bash ios/build.sh "${{ needs.android.outputs.version }}" "${{ github.run_number }}" "$PWD/out/EchoPhysio-iOS.ipa"
+      - name: An das Release anhängen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          T="v${{ needs.android.outputs.version }}-build-${{ github.run_number }}"
+          gh release upload "$T" out/EchoPhysio-iOS.ipa --clobber -R "${{ github.repository }}"
+          # IPA-Prüfsumme in SHA256SUMS.txt nachtragen
+          gh release download "$T" -p SHA256SUMS.txt -D sums -R "${{ github.repository }}"
+          grep -v ' EchoPhysio-iOS.ipa$' sums/SHA256SUMS.txt > out/SHA256SUMS.txt || true
+          (cd out && shasum -a 256 EchoPhysio-iOS.ipa >> SHA256SUMS.txt && cat SHA256SUMS.txt)
+          gh release upload "$T" out/SHA256SUMS.txt --clobber -R "${{ github.repository }}"
