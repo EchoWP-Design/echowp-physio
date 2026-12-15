@@ -8,3 +8,5 @@ ios/EchoVital.xcodeproj/
 *.ipa
 *.jks
 *.keystore
+out/
+windows/web/
