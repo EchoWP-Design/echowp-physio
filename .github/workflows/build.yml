@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   android:
-    name: Prüfen + Android (APK)
+    name: Prüfen + Android (APK) + Windows (EXE)
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.ver.outputs.v }}
@@ -43,6 +43,10 @@ jobs:
           export BUNDLETOOL_JAR="$RUNNER_TEMP/bundletool.jar"
           mkdir -p out play
           bash android/build.sh "${{ steps.ver.outputs.v }}" "${{ github.run_number }}" "$PWD/out/EchoPhysio.apk" "$PWD/play/EchoPhysio-${{ steps.ver.outputs.v }}-${{ github.run_number }}.aab"
+      - name: Windows-Programm bauen (EchoPhysio.exe)
+        run: |
+          go version
+          bash windows/build.sh "$PWD/out/EchoPhysio.exe"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: echophysio-android
@@ -75,8 +79,9 @@ jobs:
           make_latest: true
           body: |
             **Android:** `EchoPhysio.apk` auf dem Handy oder Tablet öffnen und installieren (Play Protect: „Trotzdem installieren“).
+            **Windows:** `EchoPhysio.exe` herunterladen und doppelklicken. Windows SmartScreen: „Weitere Informationen“, dann „Trotzdem ausführen“. Die App öffnet sich in einem eigenen Edge-Fenster und läuft offline.
             **iPhone/iPad:** `EchoPhysio-iOS.ipa` ist unsigniert. Installation mit Sideloadly und eigener Apple-ID (siehe README). Die IPA erscheint hier etwa 10 Minuten nach der APK.
-            Lernspiel für die Ausbildung in Physiotherapie und Osteopathie, kein Medizinprodukt.
+            Lernspiel für Therapie- und Heilberufe (Physiotherapie, Osteopathie, Logopädie, Ergotherapie, Heilpraktiker), kein Medizinprodukt.
           files: out/*
 
   ios:

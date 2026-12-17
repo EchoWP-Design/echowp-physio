@@ -1,6 +1,6 @@
 # Anatomie
 Kürzel: anatomie
-Für: Physiotherapie und Osteopathie
+Für: Grundlage für alle Bereiche
 Reihenfolge: 1
 Abzeichen: AN | Anatom
 Beschreibung: Der Bewegungsapparat von Kopf bis Fuß: Orientierung am Körper, Gelenke, Muskeln, Nerven und Segmente. Das Fundament für jeden Befund.

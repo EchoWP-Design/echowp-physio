@@ -7,3 +7,4 @@
 - Fortschritt im localStorage unter `echophysio-v1`: Schlüssel nicht ändern. Modul-Kürzel nie ändern (daran hängen Sterne und Fehlerstapel; Aufgaben werden per Kürzel#Position gemerkt, neue Aufgaben deshalb hinten anfügen).
 - Neue Version: `const APP_VERSION` in `web/index.html` und **Aktuelle Version** plus Versionsverlauf in README.md.
 - Tests: `bash tool/check.sh`; Oberfläche mit Playwright (hell, dunkel, 390 px) und Durchspielen aller Module.
+- Windows: `windows/` (Go) wird in `build.yml` bei jedem Build als `EchoPhysio.exe` mitgebaut und ans Release gehängt. Beibehalten (Jan, 17.12.2026).
