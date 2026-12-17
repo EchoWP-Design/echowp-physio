@@ -30,13 +30,13 @@ const img = (s, size, scale = 1, bg = 'transparent') =>
   await render(p, `${S}/echo-physio-store-512.png`, 512, img(noBg, 512, 1, '#0A0A0A'));
   // iOS: quadratisch, ohne Transparenz (iOS rundet selbst ab)
   await render(p, path.join(R, 'ios/EchoPhysio/Assets.xcassets/AppIcon.appiconset/icon-1024.png'), 1024, img(noBg, 1024, 1, '#0A0A0A'));
-  // Android: Legacy rund (48 dp), adaptiver Vordergrund + Monochrom (108 dp, Inhalt in der Sicherheitszone)
+  // Android: Legacy rund (48 dp), adaptiver Vordergrund + Monochrom (108 dp, Inhalt auf 82 % verkleinert, damit er in der Sicherheitszone liegt)
   const dens = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 };
   for (const [d, f] of Object.entries(dens)) {
     const A = path.join(R, `android/res/mipmap-${d}`);
     await render(p, `${A}/ic_launcher.png`, Math.round(48 * f), img(svg, Math.round(48 * f)));
-    await render(p, `${A}/ic_launcher_fg.png`, Math.round(108 * f), img(noBg, Math.round(108 * f), 1));
-    await render(p, `${A}/ic_launcher_mono.png`, Math.round(108 * f), img(mono, Math.round(108 * f), 1));
+    await render(p, `${A}/ic_launcher_fg.png`, Math.round(108 * f), img(noBg, Math.round(108 * f), 0.82));
+    await render(p, `${A}/ic_launcher_mono.png`, Math.round(108 * f), img(mono, Math.round(108 * f), 0.82));
   }
   // Vorschau zum Prüfen: runde Maske, abgerundetes Quadrat, 48 px
   const fg = uri(noBg);
