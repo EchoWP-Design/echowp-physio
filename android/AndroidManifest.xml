@@ -2,7 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="de.echowp.echophysio">
 
-    <!-- Keine Berechtigungen: EchoPhysio läuft komplett offline, die Seite liegt in der App. -->
+    <!-- Keine Berechtigungen: EchoPhysio läuft komplett offline, die Seite liegt in der App.
+         Nur die GitHub-APK bekommt beim Bauen INTERNET für den Update-Hinweis (build.sh, Updater.java). -->
     <application
         android:label="EchoPhysio"
         android:icon="@mipmap/ic_launcher"

@@ -2,7 +2,7 @@
 
 Lernspiel für Auszubildende in Therapie- und Heilberufen. Acht Bereiche führen mit steigendem Schwierigkeitsgrad durch Anatomie, Physiologie, Physiotherapie, Osteopathie, Logopädie, Ergotherapie und die Vorbereitung auf die Heilpraktikerüberprüfung (Grundlagen und Aufbau). Aufgebaut wie EchoVital: Lernpfad mit Leveln, Sternen und Abzeichen, sofortige Erklärung mit Quelle nach jeder Aufgabe.
 
-**Aktuelle Version: 0.2.0 (Logopädie, Ergotherapie, Heilpraktiker)**
+**Aktuelle Version: 0.2.1 (Update-Hinweis in der Android-App)**
 
 ## Herunterladen
 
@@ -14,7 +14,7 @@ Neueste Version: [Releases → Latest](../../releases/latest)
 | Windows-PC (Windows 10 oder 11) | `EchoPhysio.exe` | herunterladen und doppelklicken; bei SmartScreen „Weitere Informationen“ → „Trotzdem ausführen“. Öffnet sich als eigenes Edge-Fenster, Fortschritt unter `%LOCALAPPDATA%\EchoPhysio` |
 | iPhone / iPad (ab iOS 15) | `EchoPhysio-iOS.ipa` | unsigniert: mit [Sideloadly](https://sideloadly.io) und eigener Apple-ID installieren |
 
-Die App läuft komplett offline. Der Fortschritt bleibt auf dem Gerät gespeichert, bis die App gelöscht wird.
+Die App läuft komplett offline. Die Android-App von GitHub meldet sich höchstens einmal am Tag mit einem Hinweis, wenn eine neue Version bereitsteht. Der Fortschritt bleibt auf dem Gerät gespeichert, bis die App gelöscht wird.
 
 ## Inhalte
 
@@ -72,5 +72,6 @@ Ohne Secrets baut die CI mit einem Testschlüssel, dann muss vor jedem Update de
 
 ## Versionsverlauf
 
+- **0.2.1**: Update-Hinweis in der Android-App von GitHub: prüft höchstens einmal am Tag die GitHub-Releases und bietet die neue APK zum Herunterladen an (Fortschritt bleibt erhalten). Nur die GitHub-APK bekommt dafür den Internetzugriff; ein späteres Play-Bundle bleibt ohne Berechtigung.
 - **0.2.0**: vier neue Bereiche Logopädie, Ergotherapie, Heilpraktiker Grundlagen und Heilpraktiker Aufbau (16 Module, 78 Aufgaben, je mit Leitlinie als Quelle); Windows-Programm `EchoPhysio.exe` wird bei jedem Build mitgebaut; Gültigkeit der Armparese-Leitlinie gekennzeichnet.
 - **0.1.0**: erster Entwurf: vier Bereiche, 26 Module, 129 Aufgaben, neue Aufgabenart Zuordnen, Befundfälle, Tagesziel, Lernserie und Fehlerstapel.
