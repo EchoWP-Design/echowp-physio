@@ -1,6 +1,6 @@
 # Physiologie
 Kürzel: physiologie
-Für: Physiotherapie und Osteopathie
+Für: Grundlage für alle Bereiche
 Reihenfolge: 2
 Abzeichen: PH | Physiologe
 Beschreibung: Wie der Körper funktioniert: Erregung, Muskelarbeit, Belastung, Training, Heilung und Schmerz. Damit verstehst du, warum Behandlungen wirken.

@@ -43,7 +43,7 @@ Frage: Welches Verfahren gehört hier zu den am besten belegten?
 - Ausschließlich Massage des betroffenen Arms
 - Warten, bis die Spontanerholung abgeschlossen ist
 Erklärung: CIMT wirkt gegen den erlernten Nichtgebrauch. Voraussetzung ist eine gewisse aktive Streckung in Handgelenk und Fingern. Daneben sind repetitives Training, Spiegeltherapie und gerätegestütztes Training etablierte Verfahren.
-Quelle: S3-Leitlinie Rehabilitation der oberen Extremität nach Schlaganfall (DGNR 2020)
+Quelle: S3-Leitlinie Rehabilitative Therapie bei Armparese nach Schlaganfall (DGNR, AWMF 080-001, 2020; abgelaufen 04/2025, in Überarbeitung)
 
 ## Reihenfolge
 Schwierigkeit: Experte
