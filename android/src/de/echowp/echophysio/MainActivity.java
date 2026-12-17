@@ -54,6 +54,7 @@ public class MainActivity extends Activity {
         if (b != null) web.restoreState(b);
         else web.loadUrl("file:///android_asset/index.html");
         if (Build.VERSION.SDK_INT >= 33) zurueckRegistrieren();
+        if (b == null) Updater.pruefen(this);
     }
 
     /**

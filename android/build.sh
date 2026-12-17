@@ -17,9 +17,14 @@ PLAT="$SDK/platforms/android-$TARGET/android.jar"
 test -f "$PLAT" || { echo "Plattform android-$TARGET fehlt im SDK ($SDK/platforms)"; exit 1; }
 echo "build-tools: $BT"; echo "platform: $PLAT"
 B=build; rm -rf "$B"; mkdir -p "$B/gen" "$B/classes" "$B/dex"
+# GitHub-APK: Internet nur für den Update-Hinweis (src/.../Updater.java).
+# Das Play-Bundle (AAB) nutzt das unveränderte Manifest und bleibt ohne Berechtigung.
+sed 's#^    <application#    <uses-permission android:name="android.permission.INTERNET" />\n\n    <application#' \
+  AndroidManifest.xml > "$B/AndroidManifest-apk.xml"
+grep -q 'android.permission.INTERNET' "$B/AndroidManifest-apk.xml" || { echo "INTERNET fehlt im APK-Manifest"; exit 1; }
 
 "$BT/aapt2" compile --dir res -o "$B/res.zip"
-"$BT/aapt2" link -I "$PLAT" --manifest AndroidManifest.xml -o "$B/base.apk" "$B/res.zip" --java "$B/gen" \
+"$BT/aapt2" link -I "$PLAT" --manifest "$B/AndroidManifest-apk.xml" -o "$B/base.apk" "$B/res.zip" --java "$B/gen" \
   -A "$WEB" --min-sdk-version 24 --target-sdk-version "$TARGET" --version-code "$VC" --version-name "$VER"
 javac -nowarn -encoding UTF-8 -source 8 -target 8 -bootclasspath "$PLAT" -classpath "$PLAT" -d "$B/classes" \
   $(find src "$B/gen" -name '*.java')
